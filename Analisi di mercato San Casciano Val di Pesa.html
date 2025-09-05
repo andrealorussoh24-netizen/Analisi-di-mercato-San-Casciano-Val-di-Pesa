@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Mercato Turistico: San Casciano in Val di Pesa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Chianti Charm -->
+    <!-- Application Structure Plan: Ho progettato una Single-Page Application (SPA) con una struttura a schede (Dashboard, Mercato, Offerta, Domanda, Strategia) per permettere all'utente di navigare in modo non lineare e intuitivo tra le diverse sezioni dell'analisi. Questa architettura è ideale per un investitore che necessita di accedere rapidamente a dati specifici. L'interattività è centrata su grafici dinamici e selettori che permettono di filtrare le informazioni (es. per tipologia di immobile), trasformando un report statico in uno strumento di analisi esplorabile. La dashboard iniziale fornisce una sintesi immediata dei KPI, mentre le sezioni successive approfondiscono i temi, culminando in un piano d'azione concreto. -->
+    <!-- Visualization & Content Choices: 1. Presenze Stimate (Dashboard): Stat card per impatto immediato. Goal: Informare. 2. Origine Turisti (Mercato): Grafico a Donut (Chart.js) per mostrare la forte dominanza internazionale. Goal: Comparare. 3. Stagionalità (Mercato): Grafico a Barre (Chart.js) per visualizzare picchi e bassa stagione. Goal: Analizzare il cambiamento. 4. Prezzi e Occupazione (Offerta): Grafico a Barre interattivo con selettore (JS/Chart.js) per analizzare la redditività per tipologia di immobile. Goal: Esplorare/Comparare. 5. Motivazioni Turisti (Domanda): Lista stilizzata con icone (HTML/Tailwind) per chiarezza visiva immediata. Goal: Informare. 6. Calendario Opportunità (Strategia): Griglia visuale (HTML/Tailwind) per identificare rapidamente i periodi ad alta domanda. Goal: Organizzare. 7. Piano d'Azione (Strategia): Layout a card numerate per guidare l'investitore. Goal: Guidare all'azione. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #4B3F3A;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 640px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-button {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-button.active {
+            border-bottom-color: #A3573D;
+            color: #A3573D;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border: 1px solid #F0EBE8;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transform: translateY(-4px);
+        }
+        .kpi-value {
+            color: #A3573D;
+        }
+        .action-step {
+            border-left: 4px solid #D1B3A7;
+            padding-left: 1.5rem;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="container mx-auto px-4 py-8">
+        
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-gray-800">Analisi di Mercato</h1>
+            <p class="text-xl mt-2 text-[#A3573D]">San Casciano in Val di Pesa | Anno 2024</p>
+        </header>
+
+        <nav class="flex justify-center mb-12 border-b border-gray-200">
+            <button class="nav-button active text-lg font-semibold py-4 px-6" data-target="dashboard">Dashboard</button>
+            <button class="nav-button text-lg font-semibold py-4 px-6" data-target="mercato">Mercato</button>
+            <button class="nav-button text-lg font-semibold py-4 px-6" data-target="offerta">Offerta</button>
+            <button class="nav-button text-lg font-semibold py-4 px-6" data-target="domanda">Domanda</button>
+            <button class="nav-button text-lg font-semibold py-4 px-6" data-target="strategia">Strategia</button>
+        </nav>
+
+        <main>
+            <section id="dashboard" class="content-section">
+                <div class="text-center mb-12">
+                     <h2 class="text-3xl font-bold mb-2">Panoramica del Mercato</h2>
+                     <p class="max-w-3xl mx-auto text-gray-600">Questa dashboard offre una sintesi dei principali indicatori di performance per il mercato turistico di San Casciano in Val di Pesa. I dati evidenziano un mercato dinamico, con una forte vocazione internazionale e una netta preferenza per le strutture extra-alberghiere, delineando un'opportunità chiara per investimenti mirati.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="card text-center">
+                        <h3 class="text-lg font-semibold text-gray-500">Presenze Stimate (Chianti)</h3>
+                        <p class="text-4xl font-bold mt-2 kpi-value">1.3M+</p>
+                        <p class="text-sm text-gray-400 mt-1">Dato Ambito Turistico 2023</p>
+                    </div>
+                    <div class="card text-center">
+                        <h3 class="text-lg font-semibold text-gray-500">Quota Extra-Alberghiero</h3>
+                        <p class="text-4xl font-bold mt-2 kpi-value">~80%</p>
+                        <p class="text-sm text-gray-400 mt-1">Preferenza dei visitatori del Chianti</p>
+                    </div>
+                    <div class="card text-center">
+                        <h3 class="text-lg font-semibold text-gray-500">Occupazione Media Annua</h3>
+                        <p class="text-4xl font-bold mt-2 kpi-value">60-65%</p>
+                        <p class="text-sm text-gray-400 mt-1">Stima per immobili gestiti</p>
+                    </div>
+                    <div class="card text-center">
+                        <h3 class="text-lg font-semibold text-gray-500">Driver Principale</h3>
+                        <p class="text-4xl font-bold mt-2 kpi-value">🍷</p>
+                        <p class="text-sm text-gray-400 mt-1">Enogastronomia & Esperienze</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="mercato" class="content-section hidden">
+                <div class="text-center mb-12">
+                     <h2 class="text-3xl font-bold mb-2">Flussi Turistici e Stagionalità</h2>
+                     <p class="max-w-3xl mx-auto text-gray-600">L'analisi dei flussi turistici rivela una destinazione a forte trazione internazionale, con una stagionalità marcata ma con potenzialità di crescita nei mesi intermedi. Comprendere chi arriva e quando è fondamentale per definire le strategie di prezzo e marketing.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="card">
+                        <h3 class="text-xl font-semibold mb-4 text-center">Provenienza dei Turisti (Stima)</h3>
+                        <div class="chart-container h-80 sm:h-96">
+                            <canvas id="provenienzaChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-xl font-semibold mb-4 text-center">Andamento della Stagionalità</h3>
+                        <div class="chart-container h-80 sm:h-96">
+                            <canvas id="stagionalitaChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="offerta" class="content-section hidden">
+                <div class="text-center mb-12">
+                     <h2 class="text-3xl font-bold mb-2">Analisi dell'Offerta Ricettiva</h2>
+                     <p class="max-w-3xl mx-auto text-gray-600">Il mercato di San Casciano è dominato dall'offerta extra-alberghiera. Questa sezione analizza i prezzi medi e i tassi di occupazione stimati per diverse tipologie di immobili, offrendo uno strumento interattivo per valutare la potenziale redditività del tuo investimento.</p>
+                </div>
+                <div class="card">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold mb-4 md:mb-0">Prezzi e Occupazione per Tipologia</h3>
+                        <div>
+                            <label for="propertyType" class="mr-2 font-medium">Seleziona Immobile:</label>
+                            <select id="propertyType" class="rounded-lg border-gray-300 shadow-sm focus:border-[#A3573D] focus:ring focus:ring-[#A3573D] focus:ring-opacity-50">
+                                <option value="bilocale" selected>Bilocale</option>
+                                <option value="trilocale">Trilocale</option>
+                                <option value="quadrilocale">Quadrilocale</option>
+                                <option value="villa">Villa</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-container h-96">
+                        <canvas id="prezziOccupazioneChart"></canvas>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="domanda" class="content-section hidden">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold mb-2">Domanda Turistica e Trend Emergenti</h2>
+                    <p class="max-w-3xl mx-auto text-gray-600">I turisti che scelgono il Chianti non cercano solo un posto dove dormire, ma un'esperienza completa. Conoscere le loro motivazioni e i canali che utilizzano per prenotare è cruciale per posizionare l'offerta in modo efficace e intercettare i trend di mercato più promettenti.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="card">
+                        <h3 class="text-xl font-semibold mb-4">Motivazioni Principali del Viaggio</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-center"><span class="text-2xl mr-3">🍷</span> <span class="font-medium">Enogastronomia:</span> Visite in cantina, degustazioni, corsi di cucina.</li>
+                            <li class="flex items-center"><span class="text-2xl mr-3">🏛️</span> <span class="font-medium">Cultura e Borghi:</span> Prossimità a Firenze/Siena, scoperta dei centri storici.</li>
+                            <li class="flex items-center"><span class="text-2xl mr-3">🌳</span> <span class="font-medium">Natura e Relax:</span> Paesaggi, trekking, cicloturismo, tranquillità.</li>
+                            <li class="flex items-center"><span class="text-2xl mr-3">🎉</span> <span class="font-medium">Eventi Locali:</span> Sagre, festival, rievocazioni storiche.</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-xl font-semibold mb-4">Canali di Prenotazione più Utilizzati</h3>
+                         <ul class="space-y-3">
+                            <li class="flex items-center"><span class="text-2xl mr-3">🌐</span> <span class="font-medium">OTA (Booking.com, Airbnb):</span> Dominanti per la visibilità internazionale.</li>
+                            <li class="flex items-center"><span class="text-2xl mr-3">🖥️</span> <span class="font-medium">Siti Web Diretti:</span> In crescita, per fidelizzare e disintermediare.</li>
+                             <li class="flex items-center"><span class="text-2xl mr-3">🤝</span> <span class="font-medium">Tour Operator / Agenzie:</span> Rilevanti per il segmento lusso e ville.</li>
+                        </ul>
+                    </div>
+                    <div class="card md:col-span-2">
+                        <h3 class="text-xl font-semibold mb-4">Trend Emergenti da Monitorare</h3>
+                        <ul class="space-y-3">
+                           <li class="flex items-start"><span class="text-xl mr-3 mt-1">✨</span> <div><span class="font-medium">Turismo Esperienziale:</span> La richiesta di attività autentiche e personalizzate è il driver di scelta principale.</div></li>
+                           <li class="flex items-start"><span class="text-xl mr-3 mt-1">💻</span> <div><span class="font-medium">Workation & Soggiorni Lunghi:</span> Opportunità in media/bassa stagione per professionisti che lavorano da remoto.</div></li>
+                           <li class="flex items-start"><span class="text-xl mr-3 mt-1">🌿</span> <div><span class="font-medium">Sostenibilità:</span> Crescente attenzione per strutture eco-compatibili e pratiche a basso impatto.</div></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="strategia" class="content-section hidden">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold mb-2">Strategia d'Investimento e Piano d'Azione</h2>
+                    <p class="max-w-3xl mx-auto text-gray-600">Basandosi sull'analisi di mercato, questa sezione delinea una strategia chiara per entrare con successo nel mercato di San Casciano. Identifichiamo il target più profittevole, gli immobili su cui puntare e i fattori differenzianti, per concludere con un piano d'azione pratico in 5 mosse.</p>
+                </div>
+
+                <div class="card mb-8">
+                    <h3 class="text-2xl font-semibold mb-6 text-center">Definizione della Strategia Vincente</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+                        <div>
+                            <div class="text-4xl mb-2">🎯</div>
+                            <h4 class="font-bold text-lg">Target Profittevole</h4>
+                            <p class="text-sm text-gray-600">Coppie e famiglie internazionali (USA, DE, UK) con alta capacità di spesa. Smart worker in bassa stagione.</p>
+                        </div>
+                        <div>
+                            <div class="text-4xl mb-2">🏡</div>
+                            <h4 class="font-bold text-lg">Immobile Ideale</h4>
+                            <p class="text-sm text-gray-600">Trilocale o porzione di casale con spazio esterno panoramico (giardino/terrazza) e piscina (condivisa o privata).</p>
+                        </div>
+                        <div>
+                            <div class="text-4xl mb-2">✨</div>
+                            <h4 class="font-bold text-lg">Punti Differenzianti</h4>
+                            <p class="text-sm text-gray-600">Interior design curato, tecnologia (Wi-Fi veloce, self check-in) e offerta di esperienze locali esclusive.</p>
+                        </div>
+                         <div>
+                            <div class="text-4xl mb-2">📈</div>
+                            <h4 class="font-bold text-lg">Canali Acquisizione</h4>
+                            <p class="text-sm text-gray-600">OTA premium (Airbnb Plus), social media (Instagram), sito diretto e collaborazioni locali.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-8">
+                    <h3 class="text-2xl font-semibold mb-6 text-center">Calendario delle Opportunità 2025</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 text-center">
+                        <div class="p-3 bg-red-50 rounded-lg"><div class="font-bold">Mar/Apr</div><div class="text-sm">Pasqua</div></div>
+                        <div class="p-3 bg-red-50 rounded-lg"><div class="font-bold">Maggio</div><div class="text-sm">Cantine Aperte</div></div>
+                        <div class="p-3 bg-red-100 rounded-lg"><div class="font-bold">Giu/Lug</div><div class="text-sm">Chianti Festival</div></div>
+                        <div class="p-3 bg-red-200 rounded-lg"><div class="font-bold">Agosto</div><div class="text-sm">Alta Stagione</div></div>
+                        <div class="p-3 bg-red-100 rounded-lg"><div class="font-bold">Settembre</div><div class="text-sm">Expo Chianti</div></div>
+                        <div class="p-3 bg-red-50 rounded-lg"><div class="font-bold">Ottobre</div><div class="text-sm">Vendemmia</div></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                     <h3 class="text-2xl font-semibold mb-6 text-center">Piano d'Azione in 5 Mosse Chiave</h3>
+                     <div class="space-y-8">
+                         <div class="action-step">
+                             <h4 class="text-xl font-bold">1. Selezione e Ottimizzazione Immobile</h4>
+                             <p class="text-gray-600 mt-1">Identifica un trilocale o casale con vista. Investi in arredamento di design, comfort moderni (Wi-Fi, A/C) e un servizio fotografico professionale che esalti gli spazi e il panorama.</p>
+                         </div>
+                         <div class="action-step">
+                             <h4 class="text-xl font-bold">2. Creazione Offerta Esperienziale</h4>
+                             <p class="text-gray-600 mt-1">Definisci un "menù" di 3-5 esperienze uniche (es. chef a domicilio, e-bike tour con degustazione). Stringi partnership con le migliori cantine e operatori locali per garantire qualità.</p>
+                         </div>
+                         <div class="action-step">
+                             <h4 class="text-xl font-bold">3. Lancio Multicanale e Pricing Dinamico</h4>
+                             <p class="text-gray-600 mt-1">Crea annunci su Airbnb e Booking.com, un sito web con prenotazione diretta e profili social. Adotta un software di pricing per adeguare le tariffe alla domanda in tempo reale.</p>
+                         </div>
+                          <div class="action-step">
+                             <h4 class="text-xl font-bold">4. Costruzione di una Reputazione Eccellente</h4>
+                             <p class="text-gray-600 mt-1">Punta a recensioni a 5 stelle fin dal primo giorno. Cura la comunicazione, offri un welcome pack di qualità e sii proattivo nel risolvere qualsiasi esigenza degli ospiti.</p>
+                         </div>
+                         <div class="action-step">
+                             <h4 class="text-xl font-bold">5. Sviluppo Off-Season</h4>
+                             <p class="text-gray-600 mt-1">Promuovi attivamente pacchetti "workation" per la bassa stagione, enfatizzando la connessione internet e la tranquillità. Crea offerte tematiche per l'autunno (tartufo, olio nuovo).</p>
+                         </div>
+                     </div>
+                </div>
+
+            </section>
+        </main>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navButtons = document.querySelectorAll('.nav-button');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const target = button.dataset.target;
+
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    contentSections.forEach(section => {
+                        if (section.id === target) {
+                            section.classList.remove('hidden');
+                        } else {
+                            section.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            const renderProvenienzaChart = () => {
+                const ctx = document.getElementById('provenienzaChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['USA', 'Germania', 'UK', 'Altri Stranieri', 'Italia'],
+                        datasets: [{
+                            data: [20, 18, 12, 30, 20],
+                            backgroundColor: ['#A3573D', '#C68B75', '#D1B3A7', '#E3D3CC', '#4B3F3A'],
+                            borderColor: '#FDFBF8',
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.label}: ${context.raw}%`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+
+            const renderStagionalitaChart = () => {
+                const ctx = document.getElementById('stagionalitaChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+                        datasets: [{
+                            label: 'Flusso Turistico',
+                            data: [10, 15, 30, 60, 85, 95, 100, 100, 90, 65, 20, 25],
+                            backgroundColor: '#D1B3A7',
+                            borderColor: '#A3573D',
+                            borderWidth: 1,
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { display: false },
+                                grid: { display: false },
+                                display: false
+                            },
+                             x: {
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                             tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `Indice di affluenza: ${context.raw}`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+
+            let prezziOccupazioneChart;
+            const prezziData = {
+                bilocale: { prezzo: 150, occupazione: 70 },
+                trilocale: { prezzo: 230, occupazione: 65 },
+                quadrilocale: { prezzo: 325, occupazione: 60 },
+                villa: { prezzo: 600, occupazione: 55 }
+            };
+
+            const renderPrezziOccupazioneChart = (propertyType) => {
+                const ctx = document.getElementById('prezziOccupazioneChart').getContext('2d');
+                const data = prezziData[propertyType];
+
+                if (prezziOccupazioneChart) {
+                    prezziOccupazioneChart.destroy();
+                }
+
+                prezziOccupazioneChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Prezzo Medio Notte (€)', 'Occupazione Stimata (%)'],
+                        datasets: [{
+                            data: [data.prezzo, data.occupazione],
+                            backgroundColor: ['#A3573D', '#D1B3A7'],
+                            borderRadius: 5,
+                            barPercentage: 0.5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+            
+            document.getElementById('propertyType').addEventListener('change', (e) => {
+                renderPrezziOccupazioneChart(e.target.value);
+            });
+
+            renderProvenienzaChart();
+            renderStagionalitaChart();
+            renderPrezziOccupazioneChart('bilocale');
+        });
+    </script>
+</body>
+</html>
